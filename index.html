@@ -397,7 +397,6 @@ footer{padding-top:clamp(56px,8vw,104px);overflow:hidden;background:#060708}
 .base a{display:inline-flex;align-items:center;min-height:44px;color:var(--texto);font-size:15px;text-underline-offset:4px;text-decoration-color:#ffffff40}
 .base a:hover{color:var(--ouro)}
 @media(max-width:760px){.rodape{grid-template-columns:minmax(0,1fr)}.tras{margin:16px -8% 0}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <footer id="autor">
   <div class="meio rodape">
@@ -413,7 +412,6 @@ footer{padding-top:clamp(56px,8vw,104px);overflow:hidden;background:#060708}
 {
 const DADOS = {"lanternas":[[0.2718,0.3725],[0.7591,0.3749]],"carros":{"arauto":{"prop":[640,151],"rodas":[[0.7857,0.7271,0.0625],[0.1699,0.7271,0.0625]]},"viandante":{"prop":[640,175],"rodas":[[0.2318,0.7513,0.064],[0.8426,0.7329,0.0603]]},"vigia":{"prop":[640,201],"rodas":[[0.201,0.7843,0.0665],[0.8232,0.7883,0.0652]]}}};
 const $ = id => document.getElementById(id);
-const parado = matchMedia('(prefers-reduced-motion:reduce)').matches; // a pessoa pediu menos movimento
 const emPe = () => matchMedia('(orientation:portrait)').matches;
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 const raiz = document.documentElement;
@@ -499,7 +497,7 @@ function chuva(tela, chão, bordas = () => [], faróis = () => []) {
   }
   new ResizeObserver(mede).observe(tela);
   return sim => {
-    if (parado || sim === ligada) return;
+    if (sim === ligada) return;
     ligada = sim; cancelAnimationFrame(quadro);
     if (sim) { if (!L) mede(); antes = 0; quadro = requestAnimationFrame(passo); }
   };
@@ -560,7 +558,6 @@ function encaixa() {
 }
 addEventListener('resize', () => { if (!cinema.hidden) encaixa(); });
 async function abertura() {
-  if (parado) { cinema.hidden = true; return; }
   cinema.hidden = false; cinema.classList.remove('sai', 'pronto'); legendaC.textContent = '';
   prende(true); scrollTo({top:0, behavior:'instant'}); chuvaTopo(false);
   estado.farol = true; estado.alto = false; sinaliza(''); // recomeça como o carro chega
@@ -671,11 +668,11 @@ async function entra() {
   const fotos = [...cockpit.querySelectorAll('img')].map(i => i.decode().catch(() => {}));
   $('topo').classList.add('entrando');
   raiz.classList.add('travado'); scrollTo({top:0, behavior:'instant'});
-  await Promise.race([Promise.all([...fotos, espera(parado ? 0 : 600)]), espera(8000)]);
+  await Promise.race([Promise.all([...fotos, espera(600)]), espera(8000)]);
   cockpit.hidden = false; prende(true); atualizaChuva();
   olhar.scrollLeft = $('cabine').offsetWidth * (emPe() ? .37 : .5) - olhar.clientWidth / 2; // começa olhando para o volante
   requestAnimationFrame(() => requestAnimationFrame(() => cockpit.classList.add('aberto')));
-  if (!parado) $('cabine').animate([{scale:'1.1'}, {scale:'1'}], {duration:1100, easing:'cubic-bezier(.2,.7,.2,1)'});
+  $('cabine').animate([{scale:'1.1'}, {scale:'1'}], {duration:1100, easing:'cubic-bezier(.2,.7,.2,1)'});
   try { history.pushState({dentro:true}, ''); } catch { /* sem histórico */ }
   $('sair').focus({preventScroll:true});
   requestAnimationFrame(controle);
@@ -685,7 +682,7 @@ async function sai(pelo_voltar) {
   if (cockpit.hidden) return;
   if (pelo_voltar !== true && history.state?.dentro) { history.back(); return; }
   cockpit.classList.remove('aberto');
-  await espera(parado ? 0 : 500);
+  await espera(500);
   cockpit.hidden = true; for (const f in segurando) segura(f, false); segurando = {}; // farol e pisca continuam como ficaram
   prende(false); $('topo').classList.remove('entrando'); atualizaChuva();
   $('entrar').focus({preventScroll:true});
@@ -698,7 +695,7 @@ $('sair').addEventListener('click', () => sai());
 /* ---------- vitrine: trocar modelo, cor e ângulo ---------- */
 const vitrine = $('vitrine'), guias = $('guias'), moldura = id => document.querySelector(`.moldura[data-carro=${id}]`);
 let atual = 0;
-const vai = i => { const n = Math.max(0, Math.min(ids.length - 1, i)); vitrine.scrollTo({left:n * vitrine.clientWidth, behavior:parado ? 'auto' : 'smooth'}); };
+const vai = i => { const n = Math.max(0, Math.min(ids.length - 1, i)); vitrine.scrollTo({left:n * vitrine.clientWidth, behavior:'smooth'}); };
 guias.addEventListener('click', e => { const b = e.target.closest('button'); if (b) vai(b.dataset.ir ? ids.indexOf(b.dataset.ir) : atual + +b.dataset.passo); });
 vitrine.addEventListener('keydown', e => { if (e.target === vitrine && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); vai(atual + (e.key === 'ArrowRight' ? 1 : -1)); } });
 vitrine.addEventListener('scroll', () => {
@@ -715,7 +712,7 @@ async function mostra(id) {
   const pre = new Image(); pre.src = novo;
   if (img.getAttribute('src')) await pre.decode().catch(() => {});
   if (foto(id) !== novo) return;
-  if (!parado && img.getAttribute('src')) {
+  if (img.getAttribute('src')) {
     const velha = img.cloneNode(); velha.classList.add('velha'); velha.alt = ''; img.after(velha);
     velha.animate([{opacity:1}, {opacity:0}], {duration:380, easing:'ease-out'}).onfinish = () => velha.remove();
   }
@@ -757,7 +754,6 @@ $('largar').addEventListener('click', async e => {
   const botao = e.currentTarget, sinais = [...$('semaforo').children], ordem = ids.slice().sort((a, b) => carros[a].fim - carros[b].fim), venceu = carros[ordem[0]];
   const final = `${venceu.nome} na frente por ${num(carros[ordem[1]].fim.toFixed(2) - venceu.fim.toFixed(2), 2)} s. Na foto, onde cada um está quando ele cruza a linha.`;
   const legenda = $('legenda'), placas = ids.map(placar);
-  if (parado) { legenda.textContent = final; return; }
   botao.disabled = true; $('pista').classList.add('volta');
   ids.forEach((id, i) => { poe(id, 0); placas[i].textContent = '0 km/h'; });
   legenda.textContent = 'Luz vermelha: espere apagar.'; legenda.ariaLive = 'off'; // o cronômetro não é lido em voz alta
