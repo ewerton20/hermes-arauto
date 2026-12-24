@@ -395,7 +395,10 @@ footer{padding-top:clamp(56px,8vw,104px);overflow:hidden;background:#060708}
 .base{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;padding:18px 0 26px;border-top:1px solid #ffffff2e;color:var(--fraco);font-size:14px}
 .base nav{display:flex;flex-wrap:wrap;gap:0 24px}
 .base a{display:inline-flex;align-items:center;min-height:44px;color:var(--texto);font-size:15px;text-underline-offset:4px;text-decoration-color:#ffffff40}
-.base a:hover{color:var(--ouro)}
+.base a:hover,.base button:hover{color:var(--ouro)}
+.base button{min-height:44px;padding:0;border:0;background:none;color:var(--texto);font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff40;cursor:pointer}
+/* a caixinha "feito por" não passa por cima da abertura nem dos botões de dentro do carro */
+body:has(#cinema:not([hidden]),#cockpit:not([hidden])) feito-por{display:none}
 @media(max-width:760px){.rodape{grid-template-columns:minmax(0,1fr)}.tras{margin:16px -8% 0}}
 </style>
 <footer id="autor">
@@ -404,7 +407,7 @@ footer{padding-top:clamp(56px,8vw,104px);overflow:hidden;background:#060708}
       <!-- para trocar o número: 55 + DDD + número, tudo junto, depois de wa.me/ -->
       <div class="fala"><a class="botao" href="https://wa.me/5544999523969?text=Oi%2C%20Ewerton!%20Vi%20o%20site%20da%20Hermes%20e%20quero%20um%20para%20o%20meu%20neg%C3%B3cio." rel="noopener">Chamar no WhatsApp</a><span>44 99952-3969</span></div></div>
     <div class="tras" id="tras-rodape"><img class="esfuma" src="img/tras.webp" alt="Traseira do Arauto com as lanternas acesas e a placa EWERTON" loading="lazy"></div>
-    <div class="base"><span>A Hermes desta página é uma marca fictícia, sem ligação com outras empresas de nome parecido.</span><nav aria-label="Rodapé"><a href="#modelos">Modelos</a><a href="#arrancada">Arrancada</a><a href="#visita">Agendar visita</a><a href="https://github.com/ewerton20" rel="noopener">GitHub</a><a href="#topo">Voltar ao topo</a></nav></div>
+    <div class="base"><span>A Hermes desta página é uma marca fictícia, sem ligação com outras empresas de nome parecido.</span><nav aria-label="Rodapé"><a href="#modelos">Modelos</a><a href="#arrancada">Arrancada</a><a href="#visita">Agendar visita</a><a href="https://github.com/ewerton20" rel="noopener">GitHub</a><button type="button" data-feito-por>Site feito pelo Éwerton</button><a href="#topo">Voltar ao topo</a></nav></div>
   </div>
 </footer>
 
@@ -811,5 +814,7 @@ escreve();
 abertura();
 }
 </script>
+<!-- caixinha de quem fez: espera a abertura (uns 11 s depois de carregar) terminar -->
+<script src="feito-por-ewerton.js" data-cor="#c9a45c" data-espera="14" defer></script>
 </body>
 </html>
